@@ -2,6 +2,9 @@ services:
   web:
     build:
       context: ./web
+      args:
+        BASE_PATH: ${CONTROLFREQ_BASE_PATH:-/}
+        VITE_DATA_URL: ${CONTROLFREQ_DATA_URL:-/data/}
     ports:
       - "${CONTROLFREQ_BIND_ADDRESS:-127.0.0.1}:${CONTROLFREQ_PORT:-8080}:80"
     volumes:

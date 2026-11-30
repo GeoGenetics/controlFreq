@@ -3,7 +3,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-ENV VITE_DATA_URL=/data/
+ARG BASE_PATH=/
+ARG VITE_DATA_URL=/data/
+ENV BASE_PATH=${BASE_PATH}
+ENV VITE_DATA_URL=${VITE_DATA_URL}
 RUN npm run build
 
 FROM nginx:stable-alpine
