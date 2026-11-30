@@ -4,6 +4,11 @@ The dashboard is a Vite/React application that reads a compact summary of a cont
 
 ## Dashboard features
 
+On initial load, the app displays “Loading dashboard data…” until the JSON is
+available. Dashboard views mount after a successful load, so example “All taxa”
+results do not appear while the download is pending. Failed loads show a clear
+error and a Try again button.
+
 Navigation is grouped into Monitor, Libraries, Taxa, and Quality so related
 analyses stay together, without a second Overview section-link group. A lightweight
 Back control returns to the previous dashboard tab and scroll position after a

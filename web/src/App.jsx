@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Activity, AlertTriangle, ChevronDown, ChevronLeft, Database, Download,
-  ChartScatter, FlaskConical, History, LayoutDashboard, Network, RotateCcw, Search,
+  ChartScatter, FlaskConical, History, LayoutDashboard, LoaderCircle, Network, RotateCcw, Search,
   SlidersHorizontal, Sparkles, TrendingDown, TrendingUp,
 } from 'lucide-react'
 import {
   Area, AreaChart, CartesianGrid, Cell, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
-import { fallbackData } from './data.js'
 import ChangeLog from "./ChangeLog.jsx"
 import LibraryExplorer from "./LibraryExplorer.jsx"
 import PcoaExplorer from "./PcoaExplorer.jsx"
@@ -73,8 +72,46 @@ function RecentChangeColumn({ title, detail, tone, items, kind, onOpenTaxon }) {
   return <article className={'recent-change-column ' + tone}><header><b>{title}</b><span>{detail}</span></header><div>{items.map((item) => <div key={item.kingdom + '-' + item.name}><i style={{ background: COLORS[item.kingdom] }} /><button className="taxon-link" onClick={() => onOpenTaxon(item.name)}>{item.name}</button><span><b>{value(item)}</b>{item.percent !== null && kind !== 'new' && kind !== 'gone' && <small>{item.percent > 0 ? '+' : ''}{item.percent.toFixed(1)}%</small>}</span></div>)}{!items.length && <p>No matching taxa</p>}</div></article>
 }
 
+function DataLoadScreen({ error, onRetry }) {
+  return <main className="data-load-screen" aria-busy={!error}>
+    <section className="data-load-card" role={error ? 'alert' : 'status'}>
+      <div className="data-load-brand"><FlaskConical size={22} aria-hidden="true" /><b>controlFreq</b></div>
+      {error ? <AlertTriangle className="data-load-icon" size={32} aria-hidden="true" /> : <LoaderCircle className="data-load-icon data-load-spinner" size={32} aria-hidden="true" />}
+      <h1>{error ? 'Couldn’t load dashboard data' : 'Loading dashboard data…'}</h1>
+      <p>{error ? 'Check your connection and try again.' : 'This may take a moment.'}</p>
+      {error && <button className="data-load-retry" onClick={onRetry}>Try again</button>}
+    </section>
+  </main>
+}
+
 function App() {
-  const [data, setData] = useState(fallbackData)
+  const [data, setData] = useState(null)
+  const [loadError, setLoadError] = useState(false)
+  const [loadAttempt, setLoadAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(`${dataBaseUrl}dashboard-data.json`, { cache: 'no-store', signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Dashboard data unavailable')
+        return response.json()
+      })
+      .then((payload) => {
+        if (!Array.isArray(payload.records)) throw new Error('Invalid dashboard data')
+        if (!controller.signal.aborted) setData(payload)
+      })
+      .catch(() => { if (!controller.signal.aborted) setLoadError(true) })
+    return () => controller.abort()
+  }, [loadAttempt])
+
+  if (!data) return <DataLoadScreen error={loadError} onRetry={() => {
+    setLoadError(false)
+    setLoadAttempt((current) => current + 1)
+  }} />
+  return <Dashboard data={data} />
+}
+
+function Dashboard({ data }) {
   const [rankPayloads, setRankPayloads] = useState({})
   const [loadingRank, setLoadingRank] = useState('')
   const [controlType, setControlType] = useState('All')
@@ -97,12 +134,6 @@ function App() {
   const [selectedTaxon, setSelectedTaxon] = useState("")
   const [recentReferenceMonth, setRecentReferenceMonth] = useState("")
   const [recentComparisonMonth, setRecentComparisonMonth] = useState("")
-
-  useEffect(() => {
-    fetch(`${dataBaseUrl}dashboard-data.json`, { cache: "no-store" })
-      .then((response) => { if (!response.ok) throw new Error('No generated data'); return response.json() })
-      .then(setData).catch(() => {})
-  }, [])
 
   useEffect(() => {
     const files = data.rankFiles?.[rank]
