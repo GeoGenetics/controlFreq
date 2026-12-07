@@ -24,6 +24,15 @@ nav a.active { color: white; background: #173d31; box-shadow: inset 3px 0 #27c38
 .profile > div { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #d8eee4; color: #174434; font-weight: 800; font-size: 11px; }
 .profile span { flex: 1; }
 main { min-width: 0; padding: 34px 40px 22px; max-width: 1600px; width: 100%; margin: 0 auto; }
+.data-freshness { display: flex; align-items: center; gap: 12px; padding: 14px 18px; margin-bottom: 22px; border: 1px solid; border-radius: 10px; }
+.data-freshness.green { color: #155e42; background: #e6f7ee; border-color: #9bd6b8; }
+.data-freshness.yellow { color: #75510b; background: #fff6d9; border-color: #e9cd75; }
+.data-freshness.red { color: #922e2e; background: #fff0ef; border-color: #edb1ab; }
+.data-freshness > svg { flex-shrink: 0; }
+.data-freshness > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.data-freshness b { font-size: 14px; }
+.data-freshness span { font-size: 12px; }
+.data-freshness small { font-size: 11px; line-height: 1.5; }
 .topbar { display: flex; justify-content: space-between; gap: 20px; position: relative; }
 .eyebrow, .kicker { font-size: 10px; letter-spacing: .13em; font-weight: 800; color: #6a7b73; }
 .eyebrow { display: flex; align-items: center; gap: 7px; }

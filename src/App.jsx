@@ -10,6 +10,7 @@ import {
 } from 'recharts'
 import { fallbackData } from './data.js'
 import ChangeLog from "./ChangeLog.jsx"
+import DataFreshness from './DataFreshness.jsx'
 import LibraryExplorer from "./LibraryExplorer.jsx"
 import PcoaExplorer from "./PcoaExplorer.jsx"
 import PeakLibraries from "./PeakLibraries.jsx"
@@ -73,6 +74,7 @@ function RecentChangeColumn({ title, detail, tone, items, kind, onOpenTaxon }) {
 
 function App() {
   const [data, setData] = useState(fallbackData)
+  const [dataStatus, setDataStatus] = useState('loading')
   const [rankPayloads, setRankPayloads] = useState({})
   const [loadingRank, setLoadingRank] = useState('')
   const [controlType, setControlType] = useState('All')
@@ -99,7 +101,8 @@ function App() {
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}dashboard-data.json`, { cache: "no-store" })
       .then((response) => { if (!response.ok) throw new Error('No generated data'); return response.json() })
-      .then(setData).catch(() => {})
+      .then((payload) => { setData(payload); setDataStatus('ready') })
+      .catch(() => setDataStatus('error'))
   }, [])
 
   useEffect(() => {
@@ -353,6 +356,7 @@ function App() {
       </aside>
 
       <main id="top">
+        <DataFreshness data={data} status={dataStatus} />
         {navigationHistory.length > 0 && <button className="context-back" onClick={goBack}><ChevronLeft size={15} />Back to {TAB_LABELS[navigationHistory.at(-1).tab] || 'previous page'}</button>}
         {activeTab === "overview" ? <>
         <header className="topbar">
@@ -448,7 +452,7 @@ function App() {
 
         <WikiTaxonTooltip />
 
-        <footer><span><i /> Data source: {data.source}</span><span>Updated {new Date(data.generatedAt).toLocaleString()}</span></footer>
+        <footer><span><i /> Data source: {data.source}</span><span>Data refreshed {new Date(data.dataUpdatedAt || data.generatedAt).toLocaleString()}</span></footer>
       </main>
     </div>
   )

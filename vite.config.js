@@ -6,14 +6,14 @@ function readChangeLog() {
   try {
     return execFileSync('git', [
       'log', '--date=iso-strict',
-      '--pretty=format:%h%x1f%aI%x1f%s%x1e',
+      '--pretty=format:%H%x1f%cI%x1f%s%x1f%an%x1e',
     ], { encoding: 'utf8' })
       .split('\x1e')
       .map((entry) => entry.trim())
       .filter(Boolean)
       .map((entry) => {
-        const [hash, date, title] = entry.split('\x1f')
-        return { hash, date, title }
+        const [hash, date, title, author] = entry.split('\x1f')
+        return { hash, date, title, author }
       })
   } catch {
     return []

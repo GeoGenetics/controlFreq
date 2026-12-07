@@ -59,8 +59,18 @@ git push origin "$(git branch --show-current)"
 
 The builder keeps negative-control rows with numeric reads at phylum, class, order, family, genus, and species ranks. Read thresholds and other filters are applied in the dashboard.
 
+The banner at the top of every dashboard tab shows the last successful data refresh in the viewer's local timezone: green with a happy face through 7 days, yellow with a neutral face from 8–30 days, and red with a sad face after 30 days. It updates its age while the page is open. Loading and failed downloads are explicitly labeled, so example data is never marked fresh.
+
+`dataUpdatedAt` records the control TSV's modification time (when extraction completed); `generatedAt` records when JSON was built. Rebuilding the app or rebuilding JSON from an unchanged TSV does not reset data freshness. Preserve the TSV's modification time when copying an existing snapshot. Older JSON without `dataUpdatedAt` uses `generatedAt` for compatibility. A successful refresh can retrieve the same observations; green indicates a recent refresh, not that new control observations were necessarily found.
+
 ## Maintain the dashboard
 
 Edit React components and styles in `src/`. For local development, run `npm install` and `npm run dev`. Run `npm run build` before pushing application changes. GitHub Actions runs the same build and publishes `dist/` after a push to `main`.
 
 When changing the TSV schema or JSON shape, update `scripts/getControls.R`, `scripts/build_dashboard_data.py`, and the matching reads in `src/` together. Rebuild the JSON and the Vite app to catch missing fields or files. The dashboard reads `public/dashboard-data.json` first and fetches rank-specific JSON only when that rank is selected.
+
+## Automatic changelog
+
+The dashboard's Changelog tab is generated from Git history by `vite.config.js` on every build. The Pages workflow checks out the full history and deploys after each push to `main`, so future maintainers' commits appear automatically, including data refresh commits. Entries show the commit title, author, commit time, and a link to the exact changes on GitHub. Use descriptive commit messages to keep this useful; no manual changelog edit is needed.
+
+The deployed changelog includes only commits reachable from the deployed `main` branch. Changes on other branches appear after merging; uncommitted changes are not recorded. This is a history in the dashboard, not a proactive notification service. If push alerts are needed, a separate notification workflow can be added once a delivery channel is chosen.

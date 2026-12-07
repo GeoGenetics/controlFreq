@@ -321,6 +321,7 @@ def main():
 
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "dataUpdatedAt": datetime.fromtimestamp(args.input.stat().st_mtime, timezone.utc).isoformat(),
         "source": args.input.name,
         "ranks": list(TAXONOMIC_RANKS),
         "rankFiles": rank_files,
