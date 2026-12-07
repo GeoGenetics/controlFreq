@@ -13,10 +13,9 @@ running the collector.
 
 ## Development branch
 
-This split is being developed on `container-deployment` in a separate Git
-worktree. The existing `main` checkout and its GitHub Pages deployment are
-unaffected until changes are merged. The Pages workflow on this branch is
-restricted to `main`, including manual runs.
+This collector/web split is available on the `container-deployment` branch.
+Use that branch for the setup below until it is merged into `main`. The GitHub
+Pages workflow deploys only from `main`, including manual runs.
 
 ## Develop the dashboard
 
@@ -46,36 +45,24 @@ By default, the dashboard is available at `http://127.0.0.1:8080/`, suitable for
 placing behind the webserver's reverse proxy. Deployment details and direct
 network binding are in [web/README.md](web/README.md).
 
-## Collector deployment on Dandy
+## Install and run the collector with systemd
 
-On this branch, the collector runs as a **systemd user service on
-`dandycomp07fl.unicph.domain`**, under the `dlm551` account. The
-`controlfreq-collector.timer` triggers `controlfreq-collector.service` daily
-at 03:00–03:10 Europe/Copenhagen. User lingering is enabled so it can run
-after logout. The service uses this worktree:
-`/maps/projects/caeg/scratch/dlm551/controlFreq-container-deployment`.
+Any account with access to Dandy, SMDB, and `/datasets/caeg_production` can
+install its own collector from GitHub. No existing checkout, generated data,
+or previous user's systemd configuration is needed. The service runs as the
+account that installs it.
 
-Run these commands as `dlm551` on **dandycomp07fl**:
+Follow the [fresh-clone setup and operations guide](collector/README.md#run-automatically-with-systemd-on-dandy)
+to clone the repository, check dependencies, install the user service, verify
+a first refresh, and enable the daily timer. It also covers logs, manual runs,
+updates, and removal. Normal operation needs no sudo; enabling execution after
+logout may require an administrator, depending on host policy.
 
-```bash
-# Check the next automatic run and the last/current refresh:
-systemctl --user list-timers controlfreq-collector.timer --no-pager
-systemctl --user status controlfreq-collector.service --no-pager
-
-# Start a refresh in the background:
-systemctl --user start --no-block controlfreq-collector.service
-```
-
-A completed refresh normally leaves the service `inactive (dead)`; check for
-`status=0/SUCCESS` and a new publication message in
-`collector/logs/collector.log`. Failures do not send automatic notifications.
-See the [collector operations guide](collector/README.md#run-automatically-with-systemd-on-dandy)
-for logs, foreground runs, and recovery if systemd cannot find the units.
-
-The completed release is exposed at `collector/output/current/`. Point the
-container at the parent `collector/output/` directory if it is on the same
-host/shared filesystem, or transfer the release as described in the
-[collector guide](collector/README.md#transfer-to-the-webserver).
+The timer runs daily at 03:00–03:10 Europe/Copenhagen. Successful refreshes
+publish data under `collector/output/current/`. Point the web container at the
+parent `collector/output/` directory, or
+[transfer releases to the webserver](collector/README.md#transfer-to-the-webserver).
+The web deployment is configured separately.
 
 When changing the JSON format, update the collector and web readers together.
 Run `python3 -m unittest discover -s collector/tests` and `npm ci && npm run build`
