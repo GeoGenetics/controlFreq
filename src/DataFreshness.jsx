@@ -21,7 +21,6 @@ export default function DataFreshness({ data, status }) {
     <Face size={26} aria-hidden="true" />
     <div><b>{freshness.label}</b>
       {status === 'ready' && validDate && <span>Last data refresh: <time dateTime={updatedAt}>{date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time>{freshness.ageDays !== undefined && ` · ${freshness.ageDays === 0 ? 'today' : `${freshness.ageDays} day${freshness.ageDays === 1 ? '' : 's'} ago`}`}</span>}
-      <small>Freshness: green ≤7 days · yellow 8–30 days · red &gt;30 days. Based on data refreshes.</small>
     </div>
   </section>
 }
